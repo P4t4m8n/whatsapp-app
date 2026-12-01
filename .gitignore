@@ -9,3 +9,9 @@ coverage/
 
 *.tsbuildinfo
 apps/api/src/generated/
+
+# AI-assistant skill docs that `prisma init` installs
+apps/api/.agents/skills/
+apps/api/.claude/skills/
+apps/api/.windsurf/skills/
+apps/api/skills-lock.json
