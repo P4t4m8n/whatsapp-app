@@ -5,4 +5,7 @@ coverage/
 
 .env
 .env.*
-!.env.example*.tsbuildinfo
+!.env.example
+
+*.tsbuildinfo
+apps/api/src/generated/
