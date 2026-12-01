@@ -1,0 +1,62 @@
+# Render Blueprint for the staging environment, on free plans.
+# Create it once in the Render Dashboard: New > Blueprint > select this repository.
+#
+# Free-plan limits to keep in mind:
+#   - The API sleeps after 15 minutes without traffic and takes about a minute to wake.
+#   - The database is deleted about 30 days after creation unless it is upgraded.
+#   - The Key Value instance loses its data whenever it restarts.
+
+services:
+  - type: web
+    runtime: docker
+    name: whatsapp-inbox-staging-api
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    # Free services have no pre-deploy step, so migrations run at start-up.
+    # On a paid plan, delete this line and add: preDeployCommand: npm run db:deploy
+    dockerCommand: sh ./scripts/start-with-migrations.sh
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: whatsapp-inbox-staging-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: whatsapp-inbox-staging-redis
+          property: connectionString
+
+  - type: web
+    runtime: static
+    name: whatsapp-inbox-staging-web
+    buildCommand: npm ci --workspace apps/web && npm run build --workspace apps/web
+    staticPublishPath: ./apps/web/dist/web/browser
+    autoDeployTrigger: checksPass
+    routes:
+      # Angular handles routing in the browser, so unknown paths return the app shell.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+  - type: keyvalue
+    name: whatsapp-inbox-staging-redis
+    plan: free
+    region: frankfurt
+    # Reachable only from services inside Render.
+    ipAllowList: []
+    # Queues must never have jobs evicted to free memory.
+    maxmemoryPolicy: noeviction
+
+databases:
+  - name: whatsapp-inbox-staging-db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "17"
+    databaseName: whatsapp_staging
+    user: whatsapp
+    # Reachable only from services inside Render.
+    ipAllowList: []

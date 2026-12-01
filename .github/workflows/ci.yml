@@ -112,12 +112,18 @@ jobs:
     name: Dependency audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Reports without blocking until Prisma 7 ships a fix for GHSA-7589-6fvf-x4pw
-    # (the `effect` version pinned by the Prisma CLI). Remove this line then.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      - run: npm audit --omit=dev --audit-level=high
+      # Reports without failing the check until Prisma 7 ships a fix for GHSA-7589-6fvf-x4pw
+      # (the `effect` version pinned by the Prisma CLI). Then remove `continue-on-error`
+      # and the warning step, so new advisories block merges and deploys.
+      - name: Audit production dependencies
+        id: audit
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high
+      - name: Flag audit findings
+        if: steps.audit.outcome == 'failure'
+        run: echo "::warning title=Dependency audit::npm audit found high-severity advisories. See the audit step log."

@@ -33,6 +33,7 @@ COPY --from=build --chown=node:node /app/apps/api/dist apps/api/dist
 # Schema, migrations and config, so this image can run `npm run db:deploy`.
 COPY --chown=node:node apps/api/package.json apps/api/prisma7.config.ts apps/api/
 COPY --chown=node:node apps/api/prisma apps/api/prisma
+COPY --chown=node:node apps/api/scripts apps/api/scripts
 
 WORKDIR /app/apps/api
 USER node

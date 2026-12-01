@@ -69,3 +69,13 @@ Commit the new folder under `apps/api/prisma/migrations`.
 ## Continuous integration
 
 Every pull request and every push to `main` runs the checks in `.github/workflows/ci.yml`: formatting, lint, type checks, tests, builds, and a Docker build with a smoke test of the full stack.
+
+## Staging on Render
+
+`render.yaml` defines the staging environment on Render's free plans: the API, the web app, PostgreSQL and a Redis-compatible Key Value instance. After a push to `main`, Render deploys once every CI check has passed. The API applies pending database migrations each time it starts.
+
+Free-plan limits:
+
+- The API sleeps after 15 minutes without traffic and takes about a minute to wake.
+- The database is deleted about 30 days after creation unless it is upgraded.
+- The Key Value instance loses its data whenever it restarts.
