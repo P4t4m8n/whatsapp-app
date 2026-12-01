@@ -4,8 +4,19 @@
   "engines": {
     "node": ">=26"
   },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspace apps/api && npm run test --workspace apps/web -- --watch=false",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
   "workspaces": [
     "apps/*",
     "packages/*"
-  ]
+  ],
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
 }

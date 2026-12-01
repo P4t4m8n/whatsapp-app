@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+
+  api:
+    name: API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: whatsapp
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: whatsapp_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U whatsapp -d whatsapp_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Throwaway database that exists only for the duration of this job.
+      DATABASE_URL: postgresql://whatsapp:ci-only-password@localhost:5432/whatsapp_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Generate Prisma client
+        run: npm run db:generate --workspace apps/api
+      - name: Lint
+        run: npm run lint --workspace apps/api
+      - name: Type check
+        run: npm run typecheck --workspace apps/api
+      - name: Unit tests
+        run: npm run test --workspace apps/api
+      - name: Build
+        run: npm run build --workspace apps/api
+      - name: Apply migrations
+        run: npm run db:deploy --workspace apps/api
+      - name: Integration tests
+        run: npm run test:e2e --workspace apps/api
+
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint --workspace apps/web
+      - name: Unit tests
+        run: npm run test --workspace apps/web -- --watch=false
+      - name: Build
+        run: npm run build --workspace apps/web
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Reports without blocking until Prisma 7 ships a fix for GHSA-7589-6fvf-x4pw
+    # (the `effect` version pinned by the Prisma CLI). Remove this line then.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: npm audit --omit=dev --audit-level=high
