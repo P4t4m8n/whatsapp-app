@@ -1,1 +1,6 @@
-* text=auto eol=lf
+# Git stores LF; each person gets their operating system's line endings locally.
+* text=auto
+
+# Shell scripts and Git hooks run in a POSIX shell, so they must stay LF everywhere.
+*.sh text eol=lf
+.husky/* text eol=lf

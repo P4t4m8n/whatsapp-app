@@ -42,18 +42,24 @@ Run these from the repository root.
 
 | Command                | What it does                               |
 | ---------------------- | ------------------------------------------ |
-| `npm run lint`         | Lints the API and the web app              |
+| `npm run lint`         | Lints the whole repository                 |
+| `npm run lint:fix`     | Lints and fixes what can be fixed          |
 | `npm run typecheck`    | Type-checks the API                        |
 | `npm test`             | Runs the unit tests                        |
+| `npm run test:cov`     | Runs the unit tests and enforces coverage  |
 | `npm run build`        | Builds the API and the web app             |
 | `npm run format`       | Formats the whole repository with Prettier |
 | `npm run format:check` | Checks formatting without changing files   |
 
-The API integration tests need the database running:
+The API end-to-end tests need the database running:
 
 ```sh
 npm run test:e2e --workspace apps/api
 ```
+
+## Coding standards
+
+Formatting, lint rules, naming, folder structure, API conventions, the Git workflow and testing rules are in [CONTRIBUTING.md](./CONTRIBUTING.md). Read it before your first pull request.
 
 ## Database changes
 
@@ -68,7 +74,7 @@ Commit the new folder under `apps/api/prisma/migrations`.
 
 ## Continuous integration
 
-Every pull request and every push to `main` runs the checks in `.github/workflows/ci.yml`: formatting, lint, type checks, tests, builds, and a Docker build with a smoke test of the full stack.
+Every pull request and every push to `main` runs the checks in `.github/workflows/ci.yml`: formatting, lint, type checks, tests with coverage, builds, and a Docker build with a smoke test of the full stack. Pull requests also get a check that the title follows Conventional Commits.
 
 ## Staging on Render
 

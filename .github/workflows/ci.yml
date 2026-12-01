@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run format:check
+      - name: Lint files outside the apps
+        run: npx eslint . --ignore-pattern "apps/**"
 
   api:
     name: API
@@ -60,13 +62,13 @@ jobs:
         run: npm run lint --workspace apps/api
       - name: Type check
         run: npm run typecheck --workspace apps/api
-      - name: Unit tests
-        run: npm run test --workspace apps/api
+      - name: Unit tests with coverage
+        run: npm run test:cov --workspace apps/api
       - name: Build
         run: npm run build --workspace apps/api
       - name: Apply migrations
         run: npm run db:deploy --workspace apps/api
-      - name: Integration tests
+      - name: End-to-end tests
         run: npm run test:e2e --workspace apps/api
 
   web:
@@ -82,8 +84,8 @@ jobs:
       - run: npm ci
       - name: Lint
         run: npm run lint --workspace apps/web
-      - name: Unit tests
-        run: npm run test --workspace apps/web -- --watch=false
+      - name: Unit tests with coverage
+        run: npm run test:cov --workspace apps/web
       - name: Build
         run: npm run build --workspace apps/web
 
