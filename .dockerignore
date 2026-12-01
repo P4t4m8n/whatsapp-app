@@ -1,0 +1,21 @@
+.git
+.github
+.vscode
+
+**/node_modules
+**/dist
+**/coverage
+**/.angular
+**/*.tsbuildinfo
+
+# Generated during the image build.
+apps/api/src/generated
+
+# Secrets never go into an image.
+**/.env
+**/.env.*
+
+**/Dockerfile
+.dockerignore
+compose.yaml
+**/*.md

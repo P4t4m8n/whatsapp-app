@@ -87,6 +87,27 @@ jobs:
       - name: Build
         run: npm run build --workspace apps/web
 
+  docker:
+    name: Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create environment file
+        run: cp .env.example .env
+      - name: Build images and start the stack
+        run: docker compose --profile app up -d --build
+      - name: Smoke test
+        run: |
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors http://localhost:3000/health
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors --output /dev/null http://localhost:4200/
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose --profile app logs --no-color
+      - name: Stop the stack
+        if: always()
+        run: docker compose --profile app down --volumes
+
   audit:
     name: Dependency audit
     runs-on: ubuntu-latest
