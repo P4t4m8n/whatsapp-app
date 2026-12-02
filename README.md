@@ -63,7 +63,7 @@ Formatting, lint rules, naming, folder structure, API conventions, the Git workf
 
 ## Database changes
 
-Edit `apps/api/prisma/schema.prisma`, then create a migration:
+Edit `apps\api\src\shared\database\schema.prisma`, then create a migration:
 
 ```sh
 npm run db:migrate --workspace apps/api -- --name describe-your-change
