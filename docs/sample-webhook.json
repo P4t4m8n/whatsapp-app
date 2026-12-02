@@ -1,0 +1,37 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "1829699684846244",
+      "changes": [
+        {
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "15551751639",
+              "phone_number_id": "1480103585188329"
+            },
+            "contacts": [
+              {
+                "profile": { "name": "Eran" },
+                "wa_id": "972502401342",
+                "user_id": "IL.1299349909046104"
+              }
+            ],
+            "messages": [
+              {
+                "from": "972502401342",
+                "from_user_id": "IL.1299349909046104",
+                "id": "wamid.HBgMOTcyNTAyNDAxMzQyFQIAEhggQUMzREI2MTZEM0M4MURBM0Y3MEE4QzE0QTQwMkNFMTgA",
+                "timestamp": "1796230109",
+                "text": { "body": "Test" },
+                "type": "text"
+              }
+            ]
+          },
+          "field": "messages"
+        }
+      ]
+    }
+  ]
+}
