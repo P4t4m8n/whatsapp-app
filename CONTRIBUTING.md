@@ -77,22 +77,22 @@ console.log("Listening on port 3000");
 
 Lint enforces the `I` and `T` prefixes, PascalCase classes, and the Angular `Component` and `Directive` class suffixes. Everything else here is checked in review.
 
-| What                        | Our choice                                       | Example                                                |
-| --------------------------- | ------------------------------------------------ | ------------------------------------------------------ |
-| Files                       | kebab-case with a role suffix                    | `conversation.service.ts`, `chat-view.component.ts`    |
-| Classes                     | PascalCase, ending in the role                   | `ConversationService`, `ChatViewComponent`             |
-| Interfaces                  | PascalCase with an `I` prefix                    | `IConversation`                                        |
-| Type aliases                | PascalCase with a `T` prefix                     | `TAgentRole`                                           |
-| Variables and functions     | camelCase. Functions need not start with a verb. | `assignedAgent`, `transfer()`                          |
-| Constants with fixed values | UPPER_SNAKE_CASE                                 | `MAX_RETRIES = 3`                                      |
-| Other `const` variables     | camelCase                                        | `const retryDelay = computeDelay();`                   |
-| Booleans                    | `is`, `has` or `can` prefix                      | `isOnline`, `hasUnread`, `canTransfer`                 |
-| Database tables             | Singular PascalCase, the Prisma model name       | `Conversation`                                         |
-| Database columns            | camelCase                                        | `assignedAgentId`, `createdAt`                         |
-| REST resources              | Plural nouns in kebab-case                       | `GET /conversations/:id`, `GET /message-templates`     |
-| WebSocket events            | UPPER_SNAKE_CASE                                 | `MESSAGE_NEW`, `CONVERSATION_TRANSFERRED`              |
-| Environment variables       | UPPER_SNAKE_CASE, grouped by service             | `META_ACCESS_TOKEN`, `META_APP_SECRET`, `DATABASE_URL` |
-| Language                    | English only, in names and comments              | `// Agent can only transfer chats they own`            |
+| What                        | Our choice                                       | Example                                             |
+| --------------------------- | ------------------------------------------------ | --------------------------------------------------- |
+| Files                       | kebab-case with a role suffix                    | `conversation.service.ts`, `chat-view.component.ts` |
+| Classes                     | PascalCase, ending in the role                   | `ConversationService`, `ChatViewComponent`          |
+| Interfaces                  | PascalCase with an `I` prefix                    | `IConversation`                                     |
+| Type aliases                | PascalCase with a `T` prefix                     | `TAgentRole`                                        |
+| Variables and functions     | camelCase. Functions need not start with a verb. | `assignedAgent`, `transfer()`                       |
+| Constants with fixed values | UPPER_SNAKE_CASE                                 | `MAX_RETRIES = 3`                                   |
+| Other `const` variables     | camelCase                                        | `const retryDelay = computeDelay();`                |
+| Booleans                    | `is`, `has` or `can` prefix                      | `isOnline`, `hasUnread`, `canTransfer`              |
+| Database tables             | Singular PascalCase, the Prisma model name       | `Conversation`                                      |
+| Database columns            | camelCase                                        | `assignedAgentId`, `createdAt`                      |
+| REST resources              | Plural nouns in kebab-case                       | `GET /conversations/:id`, `GET /message-templates`  |
+| WebSocket events            | Lowercase `area.action`, with a dot              | `message.new`, `conversation.transferred`           |
+| Environment variables       | UPPER_SNAKE_CASE, grouped by service             | `WA_ACCESS_TOKEN`, `WA_APP_SECRET`, `DATABASE_URL`  |
+| Language                    | English only, in names and comments              | `// Agent can only transfer chats they own`         |
 
 Because table and column names contain capital letters, hand-written SQL must wrap them in double quotes:
 
@@ -110,33 +110,32 @@ Code is grouped by feature, so each owner works mostly in their own folder.
 apps/api/src/
   features/
     conversations/   conversation.module.ts, conversation.controller.ts,
-                     conversation.service.ts, conversation.repository.ts
+                     conversation.service.ts, dto/
   realtime/          the shared WebSocket layer
   shared/            logger, errors, config, database client
 apps/web/src/app/
   features/          the same feature names as the API
   shared/            UI components, API client
-packages/shared/     types and zod schemas used by both apps
+packages/shared/     types and socket event names used by both apps
 ```
 
-Each layer calls only the one below it:
+There are two layers, and a controller never skips the service:
 
-1. **Controller:** reads and validates the request, calls the service, shapes the response. In NestJS the route is declared here too.
-2. **Service:** business rules, such as who may transfer a chat. No HTTP and no database queries.
-3. **Repository:** database queries only.
+1. **Controller:** reads the request, calls the service, shapes the response. In NestJS the route is declared here too.
+2. **Service:** business rules, such as who may transfer a chat, and the database queries they need, through `PrismaService`. No HTTP.
 
-| Topic                          | Our choice                                                |
-| ------------------------------ | --------------------------------------------------------- |
-| Importing from another feature | Only through its public service, never its internal files |
-| Shared types                   | `packages/shared`, never a copy in each app               |
-| Validation                     | zod, so the type and the validation come from one schema  |
+| Topic                          | Our choice                                                                 |
+| ------------------------------ | -------------------------------------------------------------------------- |
+| Importing from another feature | Only through its public service, never its internal files                  |
+| Shared types                   | `packages/shared`, never a copy in each app                                |
+| Validation                     | DTO classes with `class-validator`, checked by the global `ValidationPipe` |
 
 ## API conventions
 
 | Topic            | Our choice                                         | Example                                                                                      |
 | ---------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Versioning       | `/api/v1` from the start                           | `/api/v1/conversations`                                                                      |
-| Non-CRUD actions | A verb URL in kebab-case                           | `POST /transfer-conversation?id=42`                                                          |
+| Versioning       | No prefix and no version for now                   | `/conversations`                                                                             |
+| Non-CRUD actions | A verb after the resource                          | `POST /conversations/:id/transfer`                                                           |
 | JSON field names | camelCase                                          | `{ "assignedAgentId": "a1" }`                                                                |
 | Error responses  | One shape                                          | `{ "error": { "code": "CONVERSATION_NOT_ASSIGNED", "message": "You don't own this chat" } }` |
 | Status codes     | The proper code, never `200` with `success: false` | `403` not your chat, `409` already claimed                                                   |
@@ -144,8 +143,6 @@ Each layer calls only the one below it:
 | Pagination       | Cursor for messages, page numbers for lists        | `?before=msg_981&limit=50`, `?page=2&limit=20`                                               |
 | IDs              | UUID                                               | `"3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90"`                                                     |
 | Documentation    | An OpenAPI page generated from the code            |                                                                                              |
-
-`GET /health` stays outside `/api/v1`, because the hosting platform, Docker and CI all call it.
 
 ## Errors, logging and comments
 
@@ -225,6 +222,6 @@ These standards are agreed, but the code that implements them arrives with the f
 
 - the `features` and `shared` folders, and `packages/shared`
 - the pino logger and the typed error classes
-- zod validation
-- the `/api/v1` prefix, the single error shape and the OpenAPI page
+- the DTO classes and the global `ValidationPipe`
+- the single error shape and the OpenAPI page
 - test factories and the mock Meta server

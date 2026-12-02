@@ -3,8 +3,8 @@ import { ConfigModule } from "@nestjs/config";
 
 import { AppController } from "./app.controller.js";
 import { AppService } from "./app.service.js";
-import { HealthController } from "./health.controller.js";
 import { PrismaService } from "./prisma.service.js";
+import { HealthController } from "./shared/health/health.controller.js";
 
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true, envFilePath: "../../.env" })],

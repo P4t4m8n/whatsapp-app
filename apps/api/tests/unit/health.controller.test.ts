@@ -1,7 +1,7 @@
 import { ServiceUnavailableException } from "@nestjs/common";
 
-import { HealthController } from "../../src/health.controller.js";
 import { PrismaService } from "../../src/prisma.service.js";
+import { HealthController } from "../../src/shared/health/health.controller.js";
 
 function makeController(queryRaw: () => Promise<unknown>): HealthController {
   return new HealthController({ $queryRaw: queryRaw } as unknown as PrismaService);

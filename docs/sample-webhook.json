@@ -13,15 +13,15 @@
             },
             "contacts": [
               {
-                "profile": { "name": "Eran" },
-                "wa_id": "972502401342",
-                "user_id": "IL.1299349909046104"
+                "profile": { "name": "" },
+                "wa_id": "972500000000",
+                "user_id": ""
               }
             ],
             "messages": [
               {
-                "from": "972502401342",
-                "from_user_id": "IL.1299349909046104",
+                "from": "972500000000",
+                "from_user_id": "",
                 "id": "wamid.HBgMOTcyNTAyNDAxMzQyFQIAEhggQUMzREI2MTZEM0M4MURBM0Y3MEE4QzE0QTQwMkNFMTgA",
                 "timestamp": "1796230109",
                 "text": { "body": "Test" },
