@@ -8,7 +8,13 @@ import tseslint from "typescript-eslint";
 
 // The team's choices are recorded in CONTRIBUTING.md. Change both together.
 export default defineConfig([
-  globalIgnores(["**/dist/", "**/coverage/", "**/.angular/", "apps/api/src/generated/"]),
+  globalIgnores([
+    "**/dist/",
+    "**/coverage/",
+    "**/.angular/",
+    "apps/api/src/generated/",
+    "scripts/",
+  ]),
 
   {
     files: ["**/*.{ts,js,mjs}"],
